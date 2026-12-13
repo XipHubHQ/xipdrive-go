@@ -2,6 +2,7 @@ package xipdrive
 
 import (
 	"errors"
+	"net"
 	"net/http"
 	"net/url"
 	"strings"
@@ -10,11 +11,14 @@ import (
 // ErrNoAPIKey is what New answers when it is given no API key.
 var ErrNoAPIKey = errors.New("xipdrive: no API key")
 
+// ErrNotHTTPS is what New answers when the base URL is neither https nor on localhost.
+var ErrNotHTTPS = errors.New("xipdrive: the base URL is not https")
+
 // An Option sets what New takes beside your API key.
 type Option func(*Configuration)
 
 // WithBaseURL names where the API answers: https://api.xipdrive.com unless you name another. Your
-// key is sent to that address alone.
+// key is sent to that address alone, over https, or over http on localhost.
 func WithBaseURL(baseURL string) Option {
 	return func(cfg *Configuration) {
 		cfg.Servers = ServerConfigurations{{URL: strings.TrimSuffix(baseURL, "/")}}
@@ -47,6 +51,11 @@ func New(apiKey string, options ...Option) (*APIClient, error) {
 	base, err := url.Parse(cfg.Servers[0].URL)
 	if err != nil {
 		return nil, err
+	}
+	host := base.Hostname()
+	local := host == "localhost" || net.ParseIP(host).IsLoopback()
+	if base.Scheme != "https" && !(base.Scheme == "http" && local) {
+		return nil, ErrNotHTTPS
 	}
 	cfg.HTTPClient = authorized(cfg.HTTPClient, base, apiKey)
 	return NewAPIClient(cfg), nil
@@ -89,5 +98,9 @@ func (b *bearer) RoundTrip(request *http.Request) (*http.Response, error) {
 	}
 	sent := request.Clone(request.Context())
 	sent.Header.Set("Authorization", b.header())
-	return b.next.RoundTrip(sent)
+	response, err := b.next.RoundTrip(sent)
+	if response != nil {
+		response.Request = request
+	}
+	return response, err
 }

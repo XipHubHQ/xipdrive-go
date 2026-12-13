@@ -52,7 +52,7 @@ func pages(t *testing.T) (first, last string, cursor string) {
 
 func clientOf(t *testing.T, transport *standin.Transport) *xipdrive.APIClient {
 	t.Helper()
-	client, err := xipdrive.New("xipdrive_key_live_example", xipdrive.WithHTTPClient(transport.Client()))
+	client, err := xipdrive.New("xd_key_live_example", xipdrive.WithHTTPClient(transport.Client()))
 	if err != nil {
 		t.Fatal(err)
 	}

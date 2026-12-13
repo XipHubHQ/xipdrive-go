@@ -46,7 +46,7 @@ A file's current version, for a key given it as a downloader: answered `302 Foun
 
 Scope: `files`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param fileID
 	@return ApiGetFileContentRequest
 */
@@ -234,7 +234,7 @@ A folder or a file the key reaches, while it is out of the trash.
 
 Scope: `files`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param itemId
 	@return ApiGetItemRequest
 */
@@ -405,7 +405,7 @@ A space the key was given as a whole.
 
 Scope: `files`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param spaceID
 	@return ApiGetSpaceRequest
 */
@@ -597,7 +597,7 @@ The folders and files in a folder the key reaches, the oldest first, a page at a
 
 Scope: `files`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param folderId
 	@return ApiListFolderItemsRequest
 */
@@ -802,7 +802,7 @@ The folders and files at the root of a space the key was given as a whole, the o
 
 Scope: `files`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param spaceID
 	@return ApiListSpaceItemsRequest
 */

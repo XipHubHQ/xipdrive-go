@@ -52,7 +52,7 @@ The file made in the key's folder or space, and its publication asked. `getPubli
 
 Scope: `pins`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param uploadId
 	@return ApiCompleteUploadRequest
 */
@@ -294,7 +294,7 @@ A file to upload into the key's folder or space. Send each part's bytes in one `
 
 Scope: `pins`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiCreateUploadRequest
 */
 func (a *PinningAPIService) CreateUpload(ctx context.Context) ApiCreateUploadRequest {
@@ -521,7 +521,7 @@ A publication this key made. Ask until its `state` is `live`, when `ipfs_url` an
 
 Scope: `pins`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param publicationId
 	@return ApiGetPublicationRequest
 */
@@ -705,7 +705,7 @@ A URL for each part named, each working for 15 minutes. The same request sent ag
 
 Scope: `pins`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param uploadId
 	@return ApiSignUploadPartsRequest
 */

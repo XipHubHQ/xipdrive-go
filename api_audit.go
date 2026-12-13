@@ -37,7 +37,7 @@ The public key the trail's checkpoints are signed with, to verify an export by.
 
 Scope: `audit`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiGetAuditPublicKeyRequest
 */
 func (a *AuditAPIService) GetAuditPublicKey(ctx context.Context) ApiGetAuditPublicKeyRequest {
@@ -218,7 +218,7 @@ The team's audit events after the sequence number `after`, at most `limit`, as J
 
 Scope: `audit`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListAuditEventsRequest
 */
 func (a *AuditAPIService) ListAuditEvents(ctx context.Context) ApiListAuditEventsRequest {

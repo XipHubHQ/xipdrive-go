@@ -39,7 +39,7 @@ One of the team's events of the last 30 days, as its endpoints were sent it.
 
 Scope: `events`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param eventId
 	@return ApiGetEventRequest
 */
@@ -262,7 +262,7 @@ The team's events of the last 30 days, as its endpoints were sent them, the olde
 
 Scope: `events`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@return ApiListEventsRequest
 */
 func (a *EventsAPIService) ListEvents(ctx context.Context) ApiListEventsRequest {
@@ -476,7 +476,7 @@ One of the team's events of the last 30 days, delivered again to the endpoint `w
 
 Scope: `events`.
 
-	@param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
+	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
 	@param eventId
 	@return ApiRedeliverEventRequest
 */

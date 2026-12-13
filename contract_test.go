@@ -23,7 +23,7 @@ import (
 const (
 	exampleID = "01JCB5K2M3N4P5Q6R7S8T9V0W1"
 	exampleAt = "2026-11-02T14:05:09.100Z"
-	key       = "xipdrive_key_live_example"
+	key       = "xd_key_live_example"
 	location  = "https://storage.example.com/content?signature=example"
 )
 

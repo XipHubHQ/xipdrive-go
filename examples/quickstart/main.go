@@ -1,7 +1,7 @@
 // Command quickstart lists a team folder's folders and files with a key that reaches the folder,
 // from a clone of this repository:
 //
-//	XIPDRIVE_API_KEY=xipdrive_key_live_… XIPDRIVE_FOLDER_ID=… go run ./examples/quickstart
+//	XIPDRIVE_API_KEY=xd_key_live_… XIPDRIVE_FOLDER_ID=… go run ./examples/quickstart
 //
 // It only reads.
 package main

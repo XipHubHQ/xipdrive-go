@@ -73,6 +73,25 @@ func TestNewRefusesToStartWithoutAKey(t *testing.T) {
 	}
 }
 
+func TestNewRefusesABaseURLThatIsNotHTTPS(t *testing.T) {
+	for _, address := range []string{"http://api.xipdrive.com", "ftp://api.xipdrive.com", "api.xipdrive.com"} {
+		client, err := xipdrive.New(key, xipdrive.WithBaseURL(address))
+		if !errors.Is(err, xipdrive.ErrNotHTTPS) || client != nil {
+			t.Errorf("New with %s answered %v and %v, not ErrNotHTTPS", address, client, err)
+		}
+	}
+}
+
+func TestNewTakesAnHTTPSBaseURLAndOneOnLocalhost(t *testing.T) {
+	for _, address := range []string{
+		"https://api.xipdrive.com", "http://localhost:8080", "http://127.0.0.1:8080", "http://[::1]:8080",
+	} {
+		if _, err := xipdrive.New(key, xipdrive.WithBaseURL(address)); err != nil {
+			t.Errorf("New with %s answered %v", address, err)
+		}
+	}
+}
+
 func TestNewSendsToTheAPIsOwnAddressUnlessGivenAnother(t *testing.T) {
 	for _, c := range []struct {
 		options []xipdrive.Option
@@ -113,6 +132,27 @@ func TestTheKeyGoesToTheAPIsAddressAlone(t *testing.T) {
 	for _, request := range transport.Requests() {
 		if got := request.Header.Values("Authorization"); len(got) > 0 {
 			t.Errorf("a request to %s carries Authorization", request.URL)
+		}
+	}
+}
+
+func TestNoResponseCarriesTheKey(t *testing.T) {
+	content := &standin.Transport{
+		Answer: standin.Same(http.StatusFound, ""),
+		Header: http.Header{"Location": {location}},
+	}
+	_, item, err := read(t, clientOf(t, key, answeringItem(t)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	redirect, err := clientOf(t, key, content).FilesAPI.GetFileContent(context.Background(), exampleID).Execute()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, response := range []*http.Response{item, redirect} {
+		if got := response.Request.Header.Values("Authorization"); len(got) > 0 {
+			t.Errorf("the request on the response from %s carries Authorization", response.Request.URL)
 		}
 	}
 }
