@@ -3,11 +3,13 @@ package xipdrive_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"reflect"
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/XipHubHQ/xipdrive-go"
 	"github.com/XipHubHQ/xipdrive-go/internal/contract"
@@ -222,11 +224,14 @@ func TestEachBodyTheWebhooksPostIsTypedByTheSDK(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var value any
+		var value, sample any
 		if err := json.Unmarshal(written, &value); err != nil {
 			t.Fatal(err)
 		}
-		if refused := document.Check(schema, value, name); len(refused) > 0 {
+		if err := json.Unmarshal([]byte(example), &sample); err != nil {
+			t.Fatal(err)
+		}
+		if refused := document.Check(schema, asInstants(t, name, value, sample), name); len(refused) > 0 {
 			t.Errorf("%s as the SDK writes it is refused: %v", name, refused)
 		}
 		var event xipdrive.Event
@@ -234,6 +239,40 @@ func TestEachBodyTheWebhooksPostIsTypedByTheSDK(t *testing.T) {
 			t.Errorf("%s: Event reads its type as %q: %v", name, event.Type, err)
 		}
 	}
+}
+
+// Go writes a time with no trailing zero decimals, so each time written is held to the example's at
+// its path as an instant, and the example's own string takes its place.
+func asInstants(t *testing.T, path string, written, example any) any {
+	t.Helper()
+	switch value := written.(type) {
+	case map[string]any:
+		members, _ := example.(map[string]any)
+		for name, member := range value {
+			value[name] = asInstants(t, path+"."+name, member, members[name])
+		}
+	case []any:
+		items, _ := example.([]any)
+		for i, item := range value {
+			var beside any
+			if i < len(items) {
+				beside = items[i]
+			}
+			value[i] = asInstants(t, fmt.Sprintf("%s[%d]", path, i), item, beside)
+		}
+	case string:
+		at, err := time.Parse(time.RFC3339, value)
+		if err != nil {
+			break
+		}
+		text, _ := example.(string)
+		if was, err := time.Parse(time.RFC3339, text); err != nil || !was.Equal(at) {
+			t.Errorf("%s: the SDK writes %q where the example has %v", path, value, example)
+			break
+		}
+		return text
+	}
+	return written
 }
 
 // The reader is held to failing too: each thing the document refuses in a request or an answer is
