@@ -1,0 +1,274 @@
+package xipdrive_test
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/XipHubHQ/xipdrive-go"
+	"github.com/XipHubHQ/xipdrive-go/internal/contract"
+	"github.com/XipHubHQ/xipdrive-go/internal/standin"
+)
+
+// clientOf answers a client of apiKey whose every request goes to the stand-in.
+func clientOf(t *testing.T, apiKey string, transport *standin.Transport, options ...xipdrive.Option) *xipdrive.APIClient {
+	t.Helper()
+	client, err := xipdrive.New(apiKey, append([]xipdrive.Option{xipdrive.WithHTTPClient(transport.Client())}, options...)...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return client
+}
+
+// exampleOf answers the document's example of an operation's answer.
+func exampleOf(t *testing.T, document *contract.Document, id string) string {
+	t.Helper()
+	for _, operation := range document.Operations {
+		if operation.ID == id && operation.Example != "" {
+			return operation.Example
+		}
+	}
+	t.Fatalf("the document gives no example of %s", id)
+	return ""
+}
+
+// with answers a JSON object with change made to its members.
+func with(t *testing.T, object string, change func(members map[string]any)) string {
+	t.Helper()
+	var members map[string]any
+	if err := json.Unmarshal([]byte(object), &members); err != nil {
+		t.Fatal(err)
+	}
+	change(members)
+	data, err := json.Marshal(members)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(data)
+}
+
+// read asks the API for the example item through client.
+func read(t *testing.T, client *xipdrive.APIClient) (*xipdrive.Item, *http.Response, error) {
+	t.Helper()
+	return client.FilesAPI.GetItem(context.Background(), exampleID).Execute()
+}
+
+// answeringItem is a stand-in that answers every request with the document's example item.
+func answeringItem(t *testing.T) *standin.Transport {
+	t.Helper()
+	return &standin.Transport{Answer: standin.Same(http.StatusOK, exampleOf(t, documentOf(t), "getItem"))}
+}
+
+func TestNewRefusesToStartWithoutAKey(t *testing.T) {
+	for _, apiKey := range []string{"", "   "} {
+		client, err := xipdrive.New(apiKey)
+		if !errors.Is(err, xipdrive.ErrNoAPIKey) || client != nil {
+			t.Errorf("New(%q) answered %v and %v, not ErrNoAPIKey", apiKey, client, err)
+		}
+	}
+}
+
+func TestNewSendsToTheAPIsOwnAddressUnlessGivenAnother(t *testing.T) {
+	for _, c := range []struct {
+		options []xipdrive.Option
+		want    string
+	}{
+		{want: "https://api.xipdrive.com/items/" + exampleID},
+		{
+			options: []xipdrive.Option{xipdrive.WithBaseURL("https://api.example.com/")},
+			want:    "https://api.example.com/items/" + exampleID,
+		},
+	} {
+		transport := answeringItem(t)
+		if _, _, err := read(t, clientOf(t, key, transport, c.options...)); err != nil {
+			t.Fatal(err)
+		}
+		request := transport.Requests()[0]
+		if got := request.URL.String(); got != c.want {
+			t.Errorf("the request went to %s, not %s", got, c.want)
+		}
+		if got := request.Header.Get("Authorization"); got != "Bearer "+key {
+			t.Errorf("Authorization to %s is %q", c.want, got)
+		}
+	}
+}
+
+func TestTheKeyGoesToTheAPIsAddressAlone(t *testing.T) {
+	transport := answeringItem(t)
+	client := clientOf(t, key, transport)
+
+	for _, address := range []string{"https://storage.example.com/content", "http://api.xipdrive.com/items"} {
+		response, err := client.GetConfig().HTTPClient.Get(address)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+	}
+
+	for _, request := range transport.Requests() {
+		if got := request.Header.Values("Authorization"); len(got) > 0 {
+			t.Errorf("a request to %s carries Authorization", request.URL)
+		}
+	}
+}
+
+func TestEachClientKeepsItsKeyToItself(t *testing.T) {
+	a, b := answeringItem(t), answeringItem(t)
+	first, second := clientOf(t, "key-a", a), clientOf(t, "key-b", b)
+
+	for _, client := range []*xipdrive.APIClient{first, second} {
+		if _, _, err := read(t, client); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	for transport, want := range map[*standin.Transport]string{a: "Bearer key-a", b: "Bearer key-b"} {
+		requests := transport.Requests()
+		if len(requests) != 1 {
+			t.Fatalf("%d requests went where one should have", len(requests))
+		}
+		if got := requests[0].Header.Values("Authorization"); !reflect.DeepEqual(got, []string{want}) {
+			t.Errorf("Authorization is %q, not %q", got, want)
+		}
+	}
+}
+
+func TestNothingPrintedOfAClientShowsItsKey(t *testing.T) {
+	transport := answeringItem(t)
+	client := clientOf(t, key, transport)
+	if _, _, err := read(t, client); err != nil {
+		t.Fatal(err)
+	}
+	config := client.GetConfig()
+
+	for _, format := range []string{"%v", "%+v", "%#v", "%s"} {
+		for _, value := range []any{client, *client, config, *config, config.HTTPClient, *config.HTTPClient, config.HTTPClient.Transport} {
+			if printed := fmt.Sprintf(format, value); strings.Contains(printed, key) {
+				t.Errorf("%s of a %T shows the key", format, value)
+			}
+		}
+	}
+}
+
+func TestNewLeavesTheClientItIsGivenAsItWas(t *testing.T) {
+	transport := answeringItem(t)
+	given := transport.Client()
+
+	if _, err := xipdrive.New(key, xipdrive.WithHTTPClient(given)); err != nil {
+		t.Fatal(err)
+	}
+
+	if given.Transport != http.RoundTripper(transport) || given.CheckRedirect != nil {
+		t.Errorf("the client given was changed")
+	}
+}
+
+func TestAFilesContentIsAnsweredAsItsRedirectAndNotFollowed(t *testing.T) {
+	transport := &standin.Transport{
+		Answer: standin.Same(http.StatusFound, ""),
+		Header: http.Header{"Location": {location}},
+	}
+
+	response, err := clientOf(t, key, transport).FilesAPI.GetFileContent(context.Background(), exampleID).Execute()
+
+	if err != nil {
+		t.Fatalf("the redirect answered %v", err)
+	}
+	if response.StatusCode != http.StatusFound || response.Header.Get("Location") != location {
+		t.Errorf("answered %d and %q", response.StatusCode, response.Header.Get("Location"))
+	}
+	if requests := transport.Requests(); len(requests) != 1 {
+		t.Errorf("%d requests were sent, so the redirect was followed", len(requests))
+	}
+}
+
+func TestEachRequestNamesTheVersionTheSDKIsGeneratedFrom(t *testing.T) {
+	transport := answeringItem(t)
+	if _, _, err := read(t, clientOf(t, key, transport)); err != nil {
+		t.Fatal(err)
+	}
+	if got := transport.Requests()[0].Header.Values("Xip-Version"); !reflect.DeepEqual(got, []string{xipdrive.APIVersion}) {
+		t.Errorf("Xip-Version is %q, not %q", got, xipdrive.APIVersion)
+	}
+}
+
+func TestARefusalIsTheAPIsOwnError(t *testing.T) {
+	refusal := `{"error":{"code":"unauthorized","details":[],"request_id":"` + exampleID + `","doc_url":"https://developer.xipdrive.com/docs/api/"}}`
+	transport := &standin.Transport{Answer: standin.Same(http.StatusUnauthorized, refusal)}
+
+	item, response, err := read(t, clientOf(t, key, transport))
+
+	if item != nil {
+		t.Errorf("a refusal answered %v", item)
+	}
+	if response == nil || response.StatusCode != http.StatusUnauthorized {
+		t.Errorf("the response is %v, not the 401", response)
+	}
+	var refused *xipdrive.GenericOpenAPIError
+	if !errors.As(err, &refused) {
+		t.Fatalf("the error is %T, %v, not a *GenericOpenAPIError", err, err)
+	}
+	apiErr, ok := refused.Model().(xipdrive.APIError)
+	if !ok {
+		t.Fatalf("its model is %T, not an APIError", refused.Model())
+	}
+	if apiErr.Error.Code != "unauthorized" || apiErr.Error.RequestID != exampleID {
+		t.Errorf("the refusal reads %+v", apiErr.Error)
+	}
+}
+
+func TestAnAnswerThatGainsAMemberAndAValueIsReadAndCarriesThemThrough(t *testing.T) {
+	// The document's Additions rule: within a version, an answer may gain a member, and an open set
+	// a new value. Here the item gains `starred`, and its type is one the SDK has never seen.
+	gained := with(t, exampleOf(t, documentOf(t), "getItem"), func(members map[string]any) {
+		members["starred"] = true
+		members["type"] = "shortcut"
+	})
+	transport := &standin.Transport{Answer: standin.Same(http.StatusOK, gained)}
+
+	item, _, err := read(t, clientOf(t, key, transport))
+
+	if err != nil {
+		t.Fatalf("an answer that gained a member was refused: %v", err)
+	}
+	if item.Type != "shortcut" || item.AdditionalProperties["starred"] != true {
+		t.Errorf("the new value reads %q and the new member %v", item.Type, item.AdditionalProperties["starred"])
+	}
+}
+
+func TestAnEventOfATypeTheSDKWasMadeBeforeIsReadWithItsData(t *testing.T) {
+	list := with(t, exampleOf(t, documentOf(t), "listEvents"), func(members map[string]any) {
+		event, _ := members["data"].([]any)[0].(map[string]any)
+		event["type"] = "space.archived"
+		event["data"] = map[string]any{"reason": "stand-in"}
+	})
+	transport := &standin.Transport{Answer: standin.Same(http.StatusOK, list)}
+
+	events, _, err := clientOf(t, key, transport).EventsAPI.ListEvents(context.Background()).Execute()
+
+	if err != nil {
+		t.Fatalf("a list holding a new type of event was refused: %v", err)
+	}
+	if got := events.Data[0]; got.Type != "space.archived" || got.Data["reason"] != "stand-in" {
+		t.Errorf("the event reads %q with %v", got.Type, got.Data)
+	}
+}
+
+func TestTheAuditTrailsLinesAreAnsweredAsTheyCame(t *testing.T) {
+	lines := exampleOf(t, documentOf(t), "listAuditEvents")
+	transport := &standin.Transport{
+		Answer: standin.Same(http.StatusOK, lines),
+		Header: http.Header{"Content-Type": {"application/x-ndjson"}},
+	}
+
+	got, _, err := clientOf(t, key, transport).AuditAPI.ListAuditEvents(context.Background()).Execute()
+
+	if err != nil || got != lines {
+		t.Errorf("answered %q and %v, not the lines sent", got, err)
+	}
+}
