@@ -221,13 +221,13 @@ func (r ApiListEventsRequest) Limit(limit int32) ApiListEventsRequest {
 	return r
 }
 
-// The page after this cursor: a page&#39;s &#x60;next_cursor&#x60;.
+// The page after this cursor: a page's `next_cursor`.
 func (r ApiListEventsRequest) StartingAfter(startingAfter string) ApiListEventsRequest {
 	r.startingAfter = &startingAfter
 	return r
 }
 
-// The page before this cursor: a page&#39;s &#x60;previous_cursor&#x60;.
+// The page before this cursor: a page's `previous_cursor`.
 func (r ApiListEventsRequest) EndingBefore(endingBefore string) ApiListEventsRequest {
 	r.endingBefore = &endingBefore
 	return r

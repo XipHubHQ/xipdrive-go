@@ -574,13 +574,13 @@ func (r ApiListFolderItemsRequest) Limit(limit int32) ApiListFolderItemsRequest 
 	return r
 }
 
-// The page after this cursor: a page&#39;s &#x60;next_cursor&#x60;.
+// The page after this cursor: a page's `next_cursor`.
 func (r ApiListFolderItemsRequest) StartingAfter(startingAfter string) ApiListFolderItemsRequest {
 	r.startingAfter = &startingAfter
 	return r
 }
 
-// The page before this cursor: a page&#39;s &#x60;previous_cursor&#x60;.
+// The page before this cursor: a page's `previous_cursor`.
 func (r ApiListFolderItemsRequest) EndingBefore(endingBefore string) ApiListFolderItemsRequest {
 	r.endingBefore = &endingBefore
 	return r
@@ -779,13 +779,13 @@ func (r ApiListSpaceItemsRequest) Limit(limit int32) ApiListSpaceItemsRequest {
 	return r
 }
 
-// The page after this cursor: a page&#39;s &#x60;next_cursor&#x60;.
+// The page after this cursor: a page's `next_cursor`.
 func (r ApiListSpaceItemsRequest) StartingAfter(startingAfter string) ApiListSpaceItemsRequest {
 	r.startingAfter = &startingAfter
 	return r
 }
 
-// The page before this cursor: a page&#39;s &#x60;previous_cursor&#x60;.
+// The page before this cursor: a page's `previous_cursor`.
 func (r ApiListSpaceItemsRequest) EndingBefore(endingBefore string) ApiListSpaceItemsRequest {
 	r.endingBefore = &endingBefore
 	return r

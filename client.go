@@ -38,7 +38,7 @@ var (
 	queryDescape    = strings.NewReplacer("%5B", "[", "%5D", "]")
 )
 
-// APIClient manages communication with the XipDrive API API v2026-09-26
+// APIClient manages communication with the XipDrive API v2026-09-26
 // In most cases there should be only one, shared, APIClient.
 type APIClient struct {
 	cfg    *Configuration
