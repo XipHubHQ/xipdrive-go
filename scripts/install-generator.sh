@@ -11,7 +11,7 @@ sha1=7ddf2ce9a8b745c8c8c01046435b05362d0bee2d
 sha256=25d6bd8273dd2be99979d544b62ea43f0ce1975f1aa582678b5093d1e7fcfce8
 
 mkdir -p "$dir"
-curl -fsSL --max-time 300 -o "$dir/$jar" \
+curl -fsSL --retry 8 --max-time 300 -o "$dir/$jar" \
   "https://repo1.maven.org/maven2/org/openapitools/openapi-generator-cli/$version/$jar"
 echo "$sha1  $dir/$jar" | sha1sum -c -
 echo "$sha256  $dir/$jar" | sha256sum -c -
