@@ -21,7 +21,7 @@ var _ MappedNullable = &CreateUpload{}
 // CreateUpload struct for CreateUpload
 type CreateUpload struct {
 	// The file's size in bytes.
-	SizeBytes int32 `json:"size_bytes"`
+	SizeBytes int64 `json:"size_bytes"`
 	// Its media type, such as `image/png`; `application/octet-stream` without it.
 	MediaType            *string `json:"media_type,omitempty" validate:"regexp=^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$"`
 	AdditionalProperties map[string]interface{}
@@ -33,7 +33,7 @@ type _CreateUpload CreateUpload
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewCreateUpload(sizeBytes int32) *CreateUpload {
+func NewCreateUpload(sizeBytes int64) *CreateUpload {
 	this := CreateUpload{}
 	this.SizeBytes = sizeBytes
 	return &this
@@ -48,9 +48,9 @@ func NewCreateUploadWithDefaults() *CreateUpload {
 }
 
 // GetSizeBytes returns the SizeBytes field value
-func (o *CreateUpload) GetSizeBytes() int32 {
+func (o *CreateUpload) GetSizeBytes() int64 {
 	if o == nil {
-		var ret int32
+		var ret int64
 		return ret
 	}
 
@@ -59,7 +59,7 @@ func (o *CreateUpload) GetSizeBytes() int32 {
 
 // GetSizeBytesOk returns a tuple with the SizeBytes field value
 // and a boolean to check if the value has been set.
-func (o *CreateUpload) GetSizeBytesOk() (*int32, bool) {
+func (o *CreateUpload) GetSizeBytesOk() (*int64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -67,7 +67,7 @@ func (o *CreateUpload) GetSizeBytesOk() (*int32, bool) {
 }
 
 // SetSizeBytes sets field value
-func (o *CreateUpload) SetSizeBytes(v int32) {
+func (o *CreateUpload) SetSizeBytes(v int64) {
 	o.SizeBytes = v
 }
 

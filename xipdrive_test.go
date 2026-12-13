@@ -312,3 +312,83 @@ func TestTheAuditTrailsLinesAreAnsweredAsTheyCame(t *testing.T) {
 		t.Errorf("answered %q and %v, not the lines sent", got, err)
 	}
 }
+
+func TestASizePast32BitsIsReadAndSent(t *testing.T) {
+	const size int64 = 5 << 30
+	large := with(t, exampleOf(t, documentOf(t), "getItem"), func(members map[string]any) {
+		members["size_bytes"] = size
+	})
+
+	item, _, err := read(t, clientOf(t, key, &standin.Transport{Answer: standin.Same(http.StatusOK, large)}))
+
+	if err != nil {
+		t.Fatalf("a large file's item was refused: %v", err)
+	}
+	if got := item.SizeBytes.Get(); got == nil || *got != size {
+		t.Errorf("the size reads %v, not %d", got, size)
+	}
+	opened := &standin.Transport{Answer: standin.Same(http.StatusCreated, exampleOf(t, documentOf(t), "createUpload"))}
+	_, _, err = clientOf(t, key, opened).PinningAPI.CreateUpload(context.Background()).
+		IdempotencyKey("open-1").CreateUpload(*xipdrive.NewCreateUpload(size)).Execute()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if body := string(opened.Requests()[0].Body); !strings.Contains(body, `"size_bytes":5368709120`) {
+		t.Errorf("the upload was opened with %s", body)
+	}
+}
+
+func TestAnAnswerThatCannotBeReadIsQuotedByNoError(t *testing.T) {
+	timeless := with(t, exampleOf(t, documentOf(t), "getItem"), func(members map[string]any) {
+		members["created_at"] = "signature=example"
+	})
+	for name, answer := range map[string]struct{ kind, body string }{
+		"a page":            {"text/html", "<html>signature=example</html>"},
+		"no JSON":           {"application/json", "<html>signature=example</html>"},
+		"nothing":           {"application/json", ""},
+		"null":              {"application/json", "null"},
+		"a member missing":  {"application/json", `{"signature":"example"}`},
+		"a time it is none": {"application/json", timeless},
+	} {
+		transport := &standin.Transport{
+			Answer: standin.Same(http.StatusOK, answer.body),
+			Header: http.Header{"Content-Type": {answer.kind}},
+		}
+
+		_, _, err := read(t, clientOf(t, key, transport))
+
+		var refused *xipdrive.GenericOpenAPIError
+		if !errors.As(err, &refused) || err.Error() != "The answer could not be read." || len(refused.Body()) > 0 {
+			t.Errorf("%s answered %v", name, err)
+		}
+	}
+
+	page := &standin.Transport{
+		Answer: standin.Same(http.StatusOK, "<html></html>"),
+		Header: http.Header{"Content-Type": {"text/html"}},
+	}
+	_, _, err := clientOf(t, key, page).AuditAPI.ListAuditEvents(context.Background()).Execute()
+	if err == nil || err.Error() != "The answer could not be read." {
+		t.Errorf("a page for the audit trail answered %v", err)
+	}
+}
+
+func TestADownloadWithNoRedirectItCanReadIsAnErrorThatQuotesNothing(t *testing.T) {
+	for name, transport := range map[string]*standin.Transport{
+		"a page": {
+			Answer: standin.Same(http.StatusOK, "<html></html>"),
+			Header: http.Header{"Content-Type": {"text/html"}},
+		},
+		"no address": {Answer: standin.Same(http.StatusFound, "")},
+		"an address it can't parse": {
+			Answer: standin.Same(http.StatusFound, ""),
+			Header: http.Header{"Location": {"https://storage.example.com/%zz?signature=example"}},
+		},
+	} {
+		_, err := clientOf(t, key, transport).FilesAPI.GetFileContent(context.Background(), exampleID).Execute()
+
+		if err == nil || !strings.Contains(err.Error(), "The answer could not be read.") || strings.Contains(err.Error(), "signature") {
+			t.Errorf("%s answered %v", name, err)
+		}
+	}
+}

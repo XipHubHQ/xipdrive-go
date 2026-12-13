@@ -27,7 +27,7 @@ type Item struct {
 	ParentID             string         `json:"parent_id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
 	Name                 string         `json:"name"`
 	CreatedAt            time.Time      `json:"created_at" validate:"regexp=^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))T(?:(?:[01]\\\\d|2[0-3]):[0-5]\\\\d:[0-5]\\\\d\\\\.\\\\d{3}(?:Z))$"`
-	SizeBytes            NullableInt32  `json:"size_bytes"`
+	SizeBytes            NullableInt64  `json:"size_bytes"`
 	MediaType            NullableString `json:"media_type" validate:"regexp=^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$"`
 	Scan                 NullableString `json:"scan"`
 	AdditionalProperties map[string]interface{}
@@ -39,7 +39,7 @@ type _Item Item
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewItem(iD string, type_ string, spaceID string, parentID string, name string, createdAt time.Time, sizeBytes NullableInt32, mediaType NullableString, scan NullableString) *Item {
+func NewItem(iD string, type_ string, spaceID string, parentID string, name string, createdAt time.Time, sizeBytes NullableInt64, mediaType NullableString, scan NullableString) *Item {
 	this := Item{}
 	this.ID = iD
 	this.Type = type_
@@ -206,10 +206,10 @@ func (o *Item) SetCreatedAt(v time.Time) {
 }
 
 // GetSizeBytes returns the SizeBytes field value
-// If the value is explicit nil, the zero value for int32 will be returned
-func (o *Item) GetSizeBytes() int32 {
+// If the value is explicit nil, the zero value for int64 will be returned
+func (o *Item) GetSizeBytes() int64 {
 	if o == nil || o.SizeBytes.Get() == nil {
-		var ret int32
+		var ret int64
 		return ret
 	}
 
@@ -219,7 +219,7 @@ func (o *Item) GetSizeBytes() int32 {
 // GetSizeBytesOk returns a tuple with the SizeBytes field value
 // and a boolean to check if the value has been set.
 // NOTE: If the value is an explicit nil, `nil, true` will be returned
-func (o *Item) GetSizeBytesOk() (*int32, bool) {
+func (o *Item) GetSizeBytesOk() (*int64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -227,7 +227,7 @@ func (o *Item) GetSizeBytesOk() (*int32, bool) {
 }
 
 // SetSizeBytes sets field value
-func (o *Item) SetSizeBytes(v int32) {
+func (o *Item) SetSizeBytes(v int64) {
 	o.SizeBytes.Set(&v)
 }
 

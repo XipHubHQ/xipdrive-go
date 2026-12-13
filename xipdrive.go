@@ -102,5 +102,14 @@ func (b *bearer) RoundTrip(request *http.Request) (*http.Response, error) {
 	if response != nil {
 		response.Request = request
 	}
+	// net/http parses a redirect's Location before it asks whether to follow it, and its error quotes
+	// one it can't parse. That address opens a file, so such an answer is unreadable here.
+	if response != nil && response.StatusCode >= 300 && response.StatusCode < 400 && response.StatusCode != http.StatusNotModified {
+		location := response.Header.Get("Location")
+		if _, unparsed := request.URL.Parse(location); location == "" || unparsed != nil {
+			response.Body.Close()
+			return nil, errUnreadable
+		}
+	}
 	return response, err
 }

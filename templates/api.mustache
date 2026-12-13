@@ -435,11 +435,17 @@ func (a *{{{classname}}}Service) {{nickname}}Execute(r {{#structPrefix}}{{&class
 		return {{#returnType}}localVarReturnValue, {{/returnType}}localVarHTTPResponse, newErr
 	}
 
+{{#responses}}{{#is3xx}}
+	// The redirect is this call's one answer: anything else in a successful status is none of the API's.
+	if localVarHTTPResponse.StatusCode != {{{code}}} {
+		return localVarHTTPResponse, &GenericOpenAPIError{error: errUnreadable.Error()}
+	}
+
+{{/is3xx}}{{/responses}}
 	{{#returnType}}
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	err = a.client.decodeAnswer(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
 		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
 			error: err.Error(),
 		}
 		return {{#returnType}}localVarReturnValue, {{/returnType}}localVarHTTPResponse, newErr

@@ -178,6 +178,9 @@ func TestEachCallSendsItsRequestAsTheDocumentAsksAndReadsItsExample(t *testing.T
 			if operation.Success == http.StatusFound {
 				transport.Header = http.Header{"Location": {location}}
 			}
+			if operation.ID == "listAuditEvents" {
+				transport.Header = http.Header{"Content-Type": {"application/x-ndjson"}}
+			}
 
 			if err := made(t, clientOf(t, key, transport), operation.RequestExample); err != nil {
 				t.Fatalf("%s answered %v", operation.ID, err)

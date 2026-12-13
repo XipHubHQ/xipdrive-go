@@ -214,6 +214,11 @@ func (a *FilesAPIService) GetFileContentExecute(r ApiGetFileContentRequest) (*ht
 		return localVarHTTPResponse, newErr
 	}
 
+	// The redirect is this call's one answer: anything else in a successful status is none of the API's.
+	if localVarHTTPResponse.StatusCode != 302 {
+		return localVarHTTPResponse, &GenericOpenAPIError{error: errUnreadable.Error()}
+	}
+
 	return localVarHTTPResponse, nil
 }
 
@@ -376,10 +381,9 @@ func (a *FilesAPIService) GetItemExecute(r ApiGetItemRequest) (*Item, *http.Resp
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
 
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	err = a.client.decodeAnswer(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
 		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
 			error: err.Error(),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
@@ -547,10 +551,9 @@ func (a *FilesAPIService) GetSpaceExecute(r ApiGetSpaceRequest) (*Space, *http.R
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
 
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	err = a.client.decodeAnswer(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
 		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
 			error: err.Error(),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
@@ -752,10 +755,9 @@ func (a *FilesAPIService) ListFolderItemsExecute(r ApiListFolderItemsRequest) (*
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
 
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	err = a.client.decodeAnswer(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
 		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
 			error: err.Error(),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
@@ -957,10 +959,9 @@ func (a *FilesAPIService) ListSpaceItemsExecute(r ApiListSpaceItemsRequest) (*It
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
 
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	err = a.client.decodeAnswer(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
 		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
 			error: err.Error(),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr

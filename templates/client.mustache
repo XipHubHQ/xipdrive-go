@@ -33,6 +33,9 @@ var (
 	queryDescape    = strings.NewReplacer( "%5B", "[", "%5D", "]" )
 )
 
+// errUnreadable is what an answer that can't be read is answered with: it quotes none of the answer.
+var errUnreadable = errors.New("The answer could not be read.")
+
 // APIClient manages communication with the {{appName}} v{{version}}
 // In most cases there should be only one, shared, APIClient.
 type APIClient struct {
@@ -500,7 +503,7 @@ func (c *APIClient) decode(v interface{}, b []byte, contentType string) (err err
 	}
 	if XmlCheck.MatchString(contentType) {
 		if err = xml.Unmarshal(b, v); err != nil {
-			return err
+			return errUnreadable
 		}
 		return nil
 	}
@@ -508,17 +511,32 @@ func (c *APIClient) decode(v interface{}, b []byte, contentType string) (err err
 		if actualObj, ok := v.(interface{ GetActualInstance() interface{} }); ok { // oneOf, anyOf schemas
 			if unmarshalObj, ok := actualObj.(interface{ UnmarshalJSON([]byte) error }); ok { // make sure it has UnmarshalJSON defined
 				if err = unmarshalObj.UnmarshalJSON(b); err != nil {
-					return err
+					return errUnreadable
 				}
 			} else {
-				return errors.New("Unknown type with GetActualInstance but no unmarshalObj.UnmarshalJSON defined")
+				return errUnreadable
 			}
 		} else if err = json.Unmarshal(b, v); err != nil { // simple model
-			return err
+			return errUnreadable
 		}
 		return nil
 	}
-	return errors.New("undefined response type")
+	return errUnreadable
+}
+
+// decodeAnswer reads a successful answer into v. The audit trail's lines, the one answer that is
+// text, are application/x-ndjson, or nothing where the range holds none; every other answer is a
+// JSON value of the API's. Anything else, a page of HTML or an empty or null body among them, is
+// errUnreadable.
+func (c *APIClient) decodeAnswer(v interface{}, b []byte, contentType string) error {
+	if _, lines := v.(*string); lines {
+		if len(b) > 0 && !strings.HasPrefix(strings.ToLower(contentType), "application/x-ndjson") {
+			return errUnreadable
+		}
+	} else if held := bytes.TrimSpace(b); len(held) == 0 || string(held) == "null" || !JsonCheck.MatchString(contentType) {
+		return errUnreadable
+	}
+	return c.decode(v, b, contentType)
 }
 
 // Add a file to the multipart request

@@ -176,10 +176,9 @@ func (a *AuditAPIService) GetAuditPublicKeyExecute(r ApiGetAuditPublicKeyRequest
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
 
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	err = a.client.decodeAnswer(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
 		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
 			error: err.Error(),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr
@@ -191,12 +190,12 @@ func (a *AuditAPIService) GetAuditPublicKeyExecute(r ApiGetAuditPublicKeyRequest
 type ApiListAuditEventsRequest struct {
 	ctx        context.Context
 	ApiService *AuditAPIService
-	after      *int32
+	after      *int64
 	limit      *int32
 }
 
 // The sequence number of the last event already read; 0 for the first.
-func (r ApiListAuditEventsRequest) After(after int32) ApiListAuditEventsRequest {
+func (r ApiListAuditEventsRequest) After(after int64) ApiListAuditEventsRequest {
 	r.after = &after
 	return r
 }
@@ -253,7 +252,7 @@ func (a *AuditAPIService) ListAuditEventsExecute(r ApiListAuditEventsRequest) (s
 	if r.after != nil {
 		parameterAddToHeaderOrQuery(localVarQueryParams, "after", r.after, "form", "")
 	} else {
-		var defaultValue int32 = 0
+		var defaultValue int64 = 0
 		parameterAddToHeaderOrQuery(localVarQueryParams, "after", defaultValue, "form", "")
 		r.after = &defaultValue
 	}
@@ -371,10 +370,9 @@ func (a *AuditAPIService) ListAuditEventsExecute(r ApiListAuditEventsRequest) (s
 		return localVarReturnValue, localVarHTTPResponse, newErr
 	}
 
-	err = a.client.decode(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+	err = a.client.decodeAnswer(&localVarReturnValue, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 	if err != nil {
 		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
 			error: err.Error(),
 		}
 		return localVarReturnValue, localVarHTTPResponse, newErr

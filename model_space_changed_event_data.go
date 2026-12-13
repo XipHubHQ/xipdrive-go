@@ -21,7 +21,7 @@ var _ MappedNullable = &SpaceChangedEventData{}
 // SpaceChangedEventData struct for SpaceChangedEventData
 type SpaceChangedEventData struct {
 	SpaceID              string   `json:"space_id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
-	Seq                  int32    `json:"seq"`
+	Seq                  int64    `json:"seq"`
 	ChangeID             string   `json:"change_id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
 	Op                   string   `json:"op"`
 	ItemIDs              []string `json:"item_ids"`
@@ -36,7 +36,7 @@ type _SpaceChangedEventData SpaceChangedEventData
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewSpaceChangedEventData(spaceID string, seq int32, changeID string, op string, itemIDs []string, versionIDs []string, departedIDs []string) *SpaceChangedEventData {
+func NewSpaceChangedEventData(spaceID string, seq int64, changeID string, op string, itemIDs []string, versionIDs []string, departedIDs []string) *SpaceChangedEventData {
 	this := SpaceChangedEventData{}
 	this.SpaceID = spaceID
 	this.Seq = seq
@@ -81,9 +81,9 @@ func (o *SpaceChangedEventData) SetSpaceID(v string) {
 }
 
 // GetSeq returns the Seq field value
-func (o *SpaceChangedEventData) GetSeq() int32 {
+func (o *SpaceChangedEventData) GetSeq() int64 {
 	if o == nil {
-		var ret int32
+		var ret int64
 		return ret
 	}
 
@@ -92,7 +92,7 @@ func (o *SpaceChangedEventData) GetSeq() int32 {
 
 // GetSeqOk returns a tuple with the Seq field value
 // and a boolean to check if the value has been set.
-func (o *SpaceChangedEventData) GetSeqOk() (*int32, bool) {
+func (o *SpaceChangedEventData) GetSeqOk() (*int64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -100,7 +100,7 @@ func (o *SpaceChangedEventData) GetSeqOk() (*int32, bool) {
 }
 
 // SetSeq sets field value
-func (o *SpaceChangedEventData) SetSeq(v int32) {
+func (o *SpaceChangedEventData) SetSeq(v int64) {
 	o.Seq = v
 }
 

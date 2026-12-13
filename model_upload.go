@@ -22,8 +22,8 @@ var _ MappedNullable = &Upload{}
 // Upload struct for Upload
 type Upload struct {
 	ID                   string             `json:"id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
-	SizeBytes            int32              `json:"size_bytes"`
-	PartSizeBytes        int32              `json:"part_size_bytes"`
+	SizeBytes            int64              `json:"size_bytes"`
+	PartSizeBytes        int64              `json:"part_size_bytes"`
 	PartCount            int32              `json:"part_count"`
 	ExpiresAt            time.Time          `json:"expires_at" validate:"regexp=^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))T(?:(?:[01]\\\\d|2[0-3]):[0-5]\\\\d:[0-5]\\\\d\\\\.\\\\d{3}(?:Z))$"`
 	Parts                []UploadPartsInner `json:"parts"`
@@ -36,7 +36,7 @@ type _Upload Upload
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewUpload(iD string, sizeBytes int32, partSizeBytes int32, partCount int32, expiresAt time.Time, parts []UploadPartsInner) *Upload {
+func NewUpload(iD string, sizeBytes int64, partSizeBytes int64, partCount int32, expiresAt time.Time, parts []UploadPartsInner) *Upload {
 	this := Upload{}
 	this.ID = iD
 	this.SizeBytes = sizeBytes
@@ -80,9 +80,9 @@ func (o *Upload) SetID(v string) {
 }
 
 // GetSizeBytes returns the SizeBytes field value
-func (o *Upload) GetSizeBytes() int32 {
+func (o *Upload) GetSizeBytes() int64 {
 	if o == nil {
-		var ret int32
+		var ret int64
 		return ret
 	}
 
@@ -91,7 +91,7 @@ func (o *Upload) GetSizeBytes() int32 {
 
 // GetSizeBytesOk returns a tuple with the SizeBytes field value
 // and a boolean to check if the value has been set.
-func (o *Upload) GetSizeBytesOk() (*int32, bool) {
+func (o *Upload) GetSizeBytesOk() (*int64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -99,14 +99,14 @@ func (o *Upload) GetSizeBytesOk() (*int32, bool) {
 }
 
 // SetSizeBytes sets field value
-func (o *Upload) SetSizeBytes(v int32) {
+func (o *Upload) SetSizeBytes(v int64) {
 	o.SizeBytes = v
 }
 
 // GetPartSizeBytes returns the PartSizeBytes field value
-func (o *Upload) GetPartSizeBytes() int32 {
+func (o *Upload) GetPartSizeBytes() int64 {
 	if o == nil {
-		var ret int32
+		var ret int64
 		return ret
 	}
 
@@ -115,7 +115,7 @@ func (o *Upload) GetPartSizeBytes() int32 {
 
 // GetPartSizeBytesOk returns a tuple with the PartSizeBytes field value
 // and a boolean to check if the value has been set.
-func (o *Upload) GetPartSizeBytesOk() (*int32, bool) {
+func (o *Upload) GetPartSizeBytesOk() (*int64, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -123,7 +123,7 @@ func (o *Upload) GetPartSizeBytesOk() (*int32, bool) {
 }
 
 // SetPartSizeBytes sets field value
-func (o *Upload) SetPartSizeBytes(v int32) {
+func (o *Upload) SetPartSizeBytes(v int64) {
 	o.PartSizeBytes = v
 }
 

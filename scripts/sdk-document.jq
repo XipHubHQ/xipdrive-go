@@ -143,6 +143,15 @@ else . end
     then .description as $text | .anyOf[0] += {description: $text} | del(.description)
     else . end)
 
+# An integer the document lets pass 32 bits, such as a file's size in bytes, is an int64: the
+# generator would make it an int32, which a file over 2 GiB doesn't fit.
+| walk(
+    if type == "object"
+       and (.type? == "integer" or ((.type? | type) == "array" and (.type | index("integer")) != null))
+       and (.maximum // 9007199254740991) > 2147483647 and (has("format") | not)
+    then .format = "int64"
+    else . end)
+
 # Each generated file's header carries the document's description: its first paragraph alone keeps
 # it to what the API is, so that a new entry in the changelog changes no generated file.
 | .info.description |= split("\n\n")[0]
