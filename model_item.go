@@ -21,15 +21,16 @@ var _ MappedNullable = &Item{}
 
 // Item struct for Item
 type Item struct {
-	ID                   string         `json:"id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
-	Type                 string         `json:"type"`
-	SpaceID              string         `json:"space_id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
-	ParentID             string         `json:"parent_id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
-	Name                 string         `json:"name"`
-	CreatedAt            time.Time      `json:"created_at" validate:"regexp=^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))T(?:(?:[01]\\\\d|2[0-3]):[0-5]\\\\d:[0-5]\\\\d\\\\.\\\\d{3}(?:Z))$"`
-	SizeBytes            NullableInt64  `json:"size_bytes"`
-	MediaType            NullableString `json:"media_type" validate:"regexp=^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$"`
-	Scan                 NullableString `json:"scan"`
+	ID                   string              `json:"id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
+	Type                 string              `json:"type"`
+	SpaceID              string              `json:"space_id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
+	ParentID             string              `json:"parent_id" validate:"regexp=^[0-9A-HJKMNP-TV-Z]{26}$"`
+	Name                 string              `json:"name"`
+	CreatedAt            time.Time           `json:"created_at" validate:"regexp=^(?:(?:\\\\d\\\\d[2468][048]|\\\\d\\\\d[13579][26]|\\\\d\\\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\\\d|30)|(?:02)-(?:0[1-9]|1\\\\d|2[0-8])))T(?:(?:[01]\\\\d|2[0-3]):[0-5]\\\\d:[0-5]\\\\d\\\\.\\\\d{3}(?:Z))$"`
+	SizeBytes            NullableInt64       `json:"size_bytes"`
+	MediaType            NullableString      `json:"media_type" validate:"regexp=^[a-z0-9][a-z0-9!#$&^_.+-]{0,126}\\/[a-z0-9][a-z0-9!#$&^_.+-]{0,126}$"`
+	DocType              NullableItemDocType `json:"doc_type"`
+	Scan                 NullableString      `json:"scan"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -39,7 +40,7 @@ type _Item Item
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewItem(iD string, type_ string, spaceID string, parentID string, name string, createdAt time.Time, sizeBytes NullableInt64, mediaType NullableString, scan NullableString) *Item {
+func NewItem(iD string, type_ string, spaceID string, parentID string, name string, createdAt time.Time, sizeBytes NullableInt64, mediaType NullableString, docType NullableItemDocType, scan NullableString) *Item {
 	this := Item{}
 	this.ID = iD
 	this.Type = type_
@@ -49,6 +50,7 @@ func NewItem(iD string, type_ string, spaceID string, parentID string, name stri
 	this.CreatedAt = createdAt
 	this.SizeBytes = sizeBytes
 	this.MediaType = mediaType
+	this.DocType = docType
 	this.Scan = scan
 	return &this
 }
@@ -257,6 +259,32 @@ func (o *Item) SetMediaType(v string) {
 	o.MediaType.Set(&v)
 }
 
+// GetDocType returns the DocType field value
+// If the value is explicit nil, the zero value for ItemDocType will be returned
+func (o *Item) GetDocType() ItemDocType {
+	if o == nil || o.DocType.Get() == nil {
+		var ret ItemDocType
+		return ret
+	}
+
+	return *o.DocType.Get()
+}
+
+// GetDocTypeOk returns a tuple with the DocType field value
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *Item) GetDocTypeOk() (*ItemDocType, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.DocType.Get(), o.DocType.IsSet()
+}
+
+// SetDocType sets field value
+func (o *Item) SetDocType(v ItemDocType) {
+	o.DocType.Set(&v)
+}
+
 // GetScan returns the Scan field value
 // If the value is explicit nil, the zero value for string will be returned
 func (o *Item) GetScan() string {
@@ -301,6 +329,7 @@ func (o Item) ToMap() (map[string]interface{}, error) {
 	toSerialize["created_at"] = o.CreatedAt
 	toSerialize["size_bytes"] = o.SizeBytes.Get()
 	toSerialize["media_type"] = o.MediaType.Get()
+	toSerialize["doc_type"] = o.DocType.Get()
 	toSerialize["scan"] = o.Scan.Get()
 
 	for key, value := range o.AdditionalProperties {
@@ -323,6 +352,7 @@ func (o *Item) UnmarshalJSON(data []byte) (err error) {
 		"created_at",
 		"size_bytes",
 		"media_type",
+		"doc_type",
 		"scan",
 	}
 
@@ -361,6 +391,7 @@ func (o *Item) UnmarshalJSON(data []byte) (err error) {
 		delete(additionalProperties, "created_at")
 		delete(additionalProperties, "size_bytes")
 		delete(additionalProperties, "media_type")
+		delete(additionalProperties, "doc_type")
 		delete(additionalProperties, "scan")
 		o.AdditionalProperties = additionalProperties
 	}

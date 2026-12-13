@@ -343,12 +343,13 @@ func TestAnAnswerThatCannotBeReadIsQuotedByNoError(t *testing.T) {
 		members["created_at"] = "signature=example"
 	})
 	for name, answer := range map[string]struct{ kind, body string }{
-		"a page":            {"text/html", "<html>signature=example</html>"},
-		"no JSON":           {"application/json", "<html>signature=example</html>"},
-		"nothing":           {"application/json", ""},
-		"null":              {"application/json", "null"},
-		"a member missing":  {"application/json", `{"signature":"example"}`},
-		"a time it is none": {"application/json", timeless},
+		"a page":              {"text/html", "<html>signature=example</html>"},
+		"no JSON":             {"application/json", "<html>signature=example</html>"},
+		"nothing":             {"application/json", ""},
+		"null":                {"application/json", "null"},
+		"a member missing":    {"application/json", `{"signature":"example"}`},
+		"a time it is none":   {"application/json", timeless},
+		"text after the JSON": {"application/json", exampleOf(t, documentOf(t), "getItem") + " signature=example"},
 	} {
 		transport := &standin.Transport{
 			Answer: standin.Same(http.StatusOK, answer.body),
@@ -390,5 +391,105 @@ func TestADownloadWithNoRedirectItCanReadIsAnErrorThatQuotesNothing(t *testing.T
 		if err == nil || !strings.Contains(err.Error(), "The answer could not be read.") || strings.Contains(err.Error(), "signature") {
 			t.Errorf("%s answered %v", name, err)
 		}
+	}
+}
+
+// sentBy answers the body of the one request a call sends, answered with the operation's example.
+func sentBy(t *testing.T, operation string, status int, made func(client *xipdrive.APIClient) error) string {
+	t.Helper()
+	transport := &standin.Transport{Answer: standin.Same(status, exampleOf(t, documentOf(t), operation))}
+	if err := made(clientOf(t, key, transport)); err != nil {
+		t.Fatalf("%s answered %v", operation, err)
+	}
+	return string(transport.Requests()[0].Body)
+}
+
+func TestAFilesTypeLeftUnsetIsNotSentAndOneSetAsNullIsSentAsNull(t *testing.T) {
+	var unset, null, named xipdrive.SetType
+	null.SetDocTypeIDNil()
+	named.SetDocTypeID(exampleID)
+	for _, c := range []struct {
+		name string
+		body xipdrive.SetType
+		sent string
+	}{
+		{"unset", unset, `{}`},
+		{"null", null, `{"doc_type_id":null}`},
+		{"named", named, `{"doc_type_id":"` + exampleID + `"}`},
+	} {
+		got := sentBy(t, "setFileType", http.StatusOK, func(client *xipdrive.APIClient) error {
+			_, _, err := client.FilesAPI.SetFileType(context.Background(), exampleID).
+				IdempotencyKey("type-" + c.name).SetType(c.body).Execute()
+			return err
+		})
+		if strings.TrimSpace(got) != c.sent {
+			t.Errorf("%s sends %s, not %s", c.name, got, c.sent)
+		}
+	}
+}
+
+func TestACompletedUploadsTypeIsLeftOutUnsetAndSentAsNullWhereNone(t *testing.T) {
+	parts := []xipdrive.CompleteUploadPartsInner{*xipdrive.NewCompleteUploadPartsInner(1, `"9b2cf535f27731c9"`)}
+	unset := *xipdrive.NewCompleteFileUpload("notes.txt", parts)
+	none := *xipdrive.NewCompleteFileUpload("notes.txt", parts)
+	none.SetDocTypeIDNil()
+	for name, c := range map[string]struct {
+		body xipdrive.CompleteFileUpload
+		null bool
+	}{"unset": {unset, false}, "none": {none, true}} {
+		got := sentBy(t, "completeFileUpload", http.StatusCreated, func(client *xipdrive.APIClient) error {
+			_, _, err := client.FilesAPI.CompleteFileUpload(context.Background(), exampleID).
+				IdempotencyKey("complete-" + name).CompleteFileUpload(c.body).Execute()
+			return err
+		})
+		if strings.Contains(got, `"doc_type_id":null`) != c.null || strings.Contains(got, "doc_type_id") != c.null {
+			t.Errorf("%s sends %s", name, got)
+		}
+	}
+}
+
+func TestAnUploadsPartAddressesPrintAsAStar(t *testing.T) {
+	opened := exampleOf(t, documentOf(t), "createFileUpload")
+	transport := &standin.Transport{Answer: standin.Same(http.StatusCreated, opened)}
+	upload, _, err := clientOf(t, key, transport).FilesAPI.CreateFileUpload(context.Background()).
+		IdempotencyKey("open-1").CreateUpload(*xipdrive.NewCreateUpload(524288)).Execute()
+	if err != nil {
+		t.Fatal(err)
+	}
+	address := upload.Parts[0].URL
+	for _, printed := range []string{
+		fmt.Sprint(upload.Parts),
+		fmt.Sprintf("%v", *upload),
+		fmt.Sprintf("%+v", upload),
+		fmt.Sprintf("%#v", upload.Parts),
+		fmt.Sprintf("%s", upload.Parts[0]),
+	} {
+		if address == "" || strings.Contains(printed, address) || !strings.Contains(printed, "URL:*") {
+			t.Errorf("a part printed as %s", printed)
+		}
+	}
+}
+
+func TestAFilesKeywordsAreReadAsAValueAMaskOrMoney(t *testing.T) {
+	transport := &standin.Transport{Answer: standin.Same(http.StatusOK, exampleOf(t, documentOf(t), "getFileKeywords"))}
+	held, _, err := clientOf(t, key, transport).FilesAPI.GetFileKeywords(context.Background(), exampleID).Execute()
+	if err != nil {
+		t.Fatal(err)
+	}
+	money, _ := held.Values[2].Value.(map[string]any)
+	if held.Values[0].Value != "LN20431" || held.Values[1].Value != nil || held.Values[1].GetMasked() != "4471" ||
+		money["amount_minor"] != float64(25000000) || money["currency"] != "USD" {
+		t.Errorf("the keywords read %v", held.Values)
+	}
+}
+
+func TestAKindOfKeywordMadeAfterTheSDKIsReadWithTheRest(t *testing.T) {
+	later := with(t, exampleOf(t, documentOf(t), "listKeywords"), func(members map[string]any) {
+		members["data"] = []any{map[string]any{"id": exampleID, "name": "Shade", "kind": "color"}}
+	})
+	transport := &standin.Transport{Answer: standin.Same(http.StatusOK, later)}
+	page, _, err := clientOf(t, key, transport).FilesAPI.ListKeywords(context.Background()).Execute()
+	if err != nil || len(page.Data) != 1 || page.Data[0].Kind != "color" {
+		t.Errorf("answered %v and %v", page, err)
 	}
 }

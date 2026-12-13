@@ -2,10 +2,12 @@ package xipdrive
 
 import (
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 )
 
 // ErrNoAPIKey is what New answers when it is given no API key.
@@ -113,3 +115,12 @@ func (b *bearer) RoundTrip(request *http.Request) (*http.Response, error) {
 	}
 	return response, err
 }
+
+// String prints a part of an upload with its address as *: the address is its own credential, which
+// takes the part's bytes with no key, so no print of an answer shows it.
+func (o UploadPartsInner) String() string {
+	return fmt.Sprintf("{PartNumber:%d URL:* ExpiresAt:%s}", o.PartNumber, o.ExpiresAt.Format(time.RFC3339Nano))
+}
+
+// GoString prints a part as String does, for %#v.
+func (o UploadPartsInner) GoString() string { return o.String() }

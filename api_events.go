@@ -25,7 +25,7 @@ type EventsAPIService service
 type ApiGetEventRequest struct {
 	ctx        context.Context
 	ApiService *EventsAPIService
-	eventId    string
+	eventID    string
 }
 
 func (r ApiGetEventRequest) Execute() (*Event, *http.Response, error) {
@@ -40,14 +40,14 @@ One of the team's events of the last 30 days, as its endpoints were sent it.
 Scope: `events`.
 
 	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param eventId
+	@param eventID
 	@return ApiGetEventRequest
 */
-func (a *EventsAPIService) GetEvent(ctx context.Context, eventId string) ApiGetEventRequest {
+func (a *EventsAPIService) GetEvent(ctx context.Context, eventID string) ApiGetEventRequest {
 	return ApiGetEventRequest{
 		ApiService: a,
 		ctx:        ctx,
-		eventId:    eventId,
+		eventID:    eventID,
 	}
 }
 
@@ -68,7 +68,7 @@ func (a *EventsAPIService) GetEventExecute(r ApiGetEventRequest) (*Event, *http.
 	}
 
 	localVarPath := localBasePath + "/events/{event_id}"
-	localVarPath = strings.Replace(localVarPath, "{"+"event_id"+"}", url.PathEscape(parameterValueToString(r.eventId, "eventId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"event_id"+"}", url.PathEscape(parameterValueToString(r.eventID, "eventID")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -447,7 +447,7 @@ func (a *EventsAPIService) ListEventsExecute(r ApiListEventsRequest) (*Events, *
 type ApiRedeliverEventRequest struct {
 	ctx            context.Context
 	ApiService     *EventsAPIService
-	eventId        string
+	eventID        string
 	idempotencyKey *string
 	redeliverEvent *RedeliverEvent
 }
@@ -475,14 +475,14 @@ One of the team's events of the last 30 days, delivered again to the endpoint `w
 Scope: `events`.
 
 	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param eventId
+	@param eventID
 	@return ApiRedeliverEventRequest
 */
-func (a *EventsAPIService) RedeliverEvent(ctx context.Context, eventId string) ApiRedeliverEventRequest {
+func (a *EventsAPIService) RedeliverEvent(ctx context.Context, eventID string) ApiRedeliverEventRequest {
 	return ApiRedeliverEventRequest{
 		ApiService: a,
 		ctx:        ctx,
-		eventId:    eventId,
+		eventID:    eventID,
 	}
 }
 
@@ -503,7 +503,7 @@ func (a *EventsAPIService) RedeliverEventExecute(r ApiRedeliverEventRequest) (*E
 	}
 
 	localVarPath := localBasePath + "/events/{event_id}/redeliver"
-	localVarPath = strings.Replace(localVarPath, "{"+"event_id"+"}", url.PathEscape(parameterValueToString(r.eventId, "eventId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"event_id"+"}", url.PathEscape(parameterValueToString(r.eventID, "eventID")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

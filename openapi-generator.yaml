@@ -23,6 +23,7 @@ globalProperties:
 # Error isn't an error in Go: the API's refusal is APIError.
 modelNameMappings:
   Error: APIError
+  UploadPartUrls: UploadPartURLs
 inlineSchemaNameMappings:
   Error_error: APIErrorObject
   Error_error_details_inner: APIErrorDetail
@@ -30,13 +31,18 @@ inlineSchemaNameMappings:
 nameMappings:
   api_version: APIVersion
   change_id: ChangeID
+  doc_type_id: DocTypeID
   doc_url: DocURL
   file_id: FileID
   https_url: HTTPSURL
   id: ID
   ipfs_url: IPFSURL
+  item_id: ItemID
   item_ids: ItemIDs
   key_id: KeyID
+  key_keyword_id: KeyKeywordID
+  keyword_id: KeywordID
+  keyword_ids: KeywordIDs
   operation_id: OperationID
   org_id: OrgID
   parent_id: ParentID
@@ -48,3 +54,10 @@ nameMappings:
   version_ids: VersionIDs
   departed_ids: DepartedIDs
   webhook_endpoint_id: WebhookEndpointID
+  event_id: EventID
+  folder_id: FolderID
+  import_id: ImportID
+  job_id: JobID
+  publication_id: PublicationID
+  set_id: SetID
+  upload_id: UploadID

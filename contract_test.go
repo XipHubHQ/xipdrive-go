@@ -39,12 +39,12 @@ func documentOf(t *testing.T) *contract.Document {
 	return document
 }
 
-// offered answers the operations the SDK offers: every one but those of the pinning standard at
-// /pins, which its own clients speak.
+// offered answers the operations the SDK offers: each that takes a team's API key, but those of the
+// pinning standard at /pins, which its own clients speak.
 func offered(document *contract.Document) []contract.Operation {
 	var operations []contract.Operation
 	for _, operation := range document.Operations {
-		if operation.Path != "/pins" && !strings.HasPrefix(operation.Path, "/pins/") {
+		if operation.TakesKey && operation.Path != "/pins" && !strings.HasPrefix(operation.Path, "/pins/") {
 			operations = append(operations, operation)
 		}
 	}
@@ -134,6 +134,79 @@ var calls = map[string]call{
 	},
 	"getPublication": func(_ *testing.T, client *xipdrive.APIClient, _ string) error {
 		_, _, err := client.PinningAPI.GetPublication(context.Background(), exampleID).Execute()
+		return err
+	},
+	"getFileKeywords": func(_ *testing.T, client *xipdrive.APIClient, _ string) error {
+		_, _, err := client.FilesAPI.GetFileKeywords(context.Background(), exampleID).Execute()
+		return err
+	},
+	"listKeywords": func(_ *testing.T, client *xipdrive.APIClient, _ string) error {
+		_, _, err := client.FilesAPI.ListKeywords(context.Background()).Limit(20).StartingAfter("cursor").Execute()
+		return err
+	},
+	"listDocTypes": func(_ *testing.T, client *xipdrive.APIClient, _ string) error {
+		_, _, err := client.FilesAPI.ListDocTypes(context.Background()).Limit(20).EndingBefore("cursor").Execute()
+		return err
+	},
+	"setFileKeywords": func(t *testing.T, client *xipdrive.APIClient, example string) error {
+		_, _, err := client.FilesAPI.SetFileKeywords(context.Background(), exampleID).
+			IdempotencyKey("keywords-1").
+			SetKeywords(bodyOf[xipdrive.SetKeywords](t, example)).
+			Execute()
+		return err
+	},
+	"setFileType": func(t *testing.T, client *xipdrive.APIClient, example string) error {
+		_, _, err := client.FilesAPI.SetFileType(context.Background(), exampleID).
+			IdempotencyKey("type-1").
+			SetType(bodyOf[xipdrive.SetType](t, example)).
+			Execute()
+		return err
+	},
+	"createFileUpload": func(t *testing.T, client *xipdrive.APIClient, example string) error {
+		_, _, err := client.FilesAPI.CreateFileUpload(context.Background()).
+			IdempotencyKey("open-1").
+			CreateUpload(bodyOf[xipdrive.CreateUpload](t, example)).
+			Execute()
+		return err
+	},
+	"signFileUploadParts": func(t *testing.T, client *xipdrive.APIClient, example string) error {
+		_, _, err := client.FilesAPI.SignFileUploadParts(context.Background(), exampleID).
+			IdempotencyKey("sign-2").
+			SignUploadParts(bodyOf[xipdrive.SignUploadParts](t, example)).
+			Execute()
+		return err
+	},
+	"completeFileUpload": func(t *testing.T, client *xipdrive.APIClient, example string) error {
+		_, _, err := client.FilesAPI.CompleteFileUpload(context.Background(), exampleID).
+			IdempotencyKey("complete-2").
+			CompleteFileUpload(bodyOf[xipdrive.CompleteFileUpload](t, example)).
+			Execute()
+		return err
+	},
+	"listAutofillSets": func(_ *testing.T, client *xipdrive.APIClient, _ string) error {
+		_, _, err := client.AutofillAPI.ListAutofillSets(context.Background()).Limit(20).Execute()
+		return err
+	},
+	"importAutofillSet": func(t *testing.T, client *xipdrive.APIClient, example string) error {
+		_, _, err := client.AutofillAPI.ImportAutofillSet(context.Background(), exampleID).
+			IdempotencyKey("import-1").
+			ImportAutofill(bodyOf[xipdrive.ImportAutofill](t, example)).
+			Execute()
+		return err
+	},
+	"getAutofillImport": func(_ *testing.T, client *xipdrive.APIClient, _ string) error {
+		_, _, err := client.AutofillAPI.GetAutofillImport(context.Background(), exampleID, exampleID).Execute()
+		return err
+	},
+	"importZip": func(t *testing.T, client *xipdrive.APIClient, example string) error {
+		_, _, err := client.FilesAPI.ImportZip(context.Background()).
+			IdempotencyKey("zip-1").
+			ImportZip(bodyOf[xipdrive.ImportZip](t, example)).
+			Execute()
+		return err
+	},
+	"getImport": func(_ *testing.T, client *xipdrive.APIClient, _ string) error {
+		_, _, err := client.FilesAPI.GetImport(context.Background(), exampleID).Execute()
 		return err
 	},
 }

@@ -47,6 +47,8 @@ type Operation struct {
 	Example string
 	// RequestExample is the example the document gives of the body it takes, empty where it takes none.
 	RequestExample string
+	// TakesKey says it takes a team's API key, by its own security or else the document's.
+	TakesKey bool
 
 	parameters []parameter
 	body       map[string]any
@@ -125,6 +127,11 @@ func Load(path string) (*Document, error) {
 func (d *Document) operation(route, method string, item, entry map[string]any) (Operation, error) {
 	operation := Operation{Method: strings.ToUpper(method), Path: route}
 	operation.ID, _ = entry["operationId"].(string)
+	security, ok := entry["security"]
+	if !ok {
+		security = d.raw["security"]
+	}
+	operation.TakesKey = reflect.DeepEqual(security, []any{map[string]any{"apiKey": []any{}}})
 
 	declared := map[string]parameter{}
 	var order []string

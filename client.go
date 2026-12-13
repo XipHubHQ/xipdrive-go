@@ -51,6 +51,8 @@ type APIClient struct {
 
 	AuditAPI *AuditAPIService
 
+	AutofillAPI *AutofillAPIService
+
 	EventsAPI *EventsAPIService
 
 	FilesAPI *FilesAPIService
@@ -75,6 +77,7 @@ func NewAPIClient(cfg *Configuration) *APIClient {
 
 	// API Services
 	c.AuditAPI = (*AuditAPIService)(&c.common)
+	c.AutofillAPI = (*AutofillAPIService)(&c.common)
 	c.EventsAPI = (*EventsAPIService)(&c.common)
 	c.FilesAPI = (*FilesAPIService)(&c.common)
 	c.PinningAPI = (*PinningAPIService)(&c.common)

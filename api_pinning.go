@@ -25,7 +25,7 @@ type PinningAPIService service
 type ApiCompleteUploadRequest struct {
 	ctx            context.Context
 	ApiService     *PinningAPIService
-	uploadId       string
+	uploadID       string
 	idempotencyKey *string
 	completeUpload *CompleteUpload
 }
@@ -53,14 +53,14 @@ The file made in the key's folder or space, and its publication asked. `getPubli
 Scope: `pins`.
 
 	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param uploadId
+	@param uploadID
 	@return ApiCompleteUploadRequest
 */
-func (a *PinningAPIService) CompleteUpload(ctx context.Context, uploadId string) ApiCompleteUploadRequest {
+func (a *PinningAPIService) CompleteUpload(ctx context.Context, uploadID string) ApiCompleteUploadRequest {
 	return ApiCompleteUploadRequest{
 		ApiService: a,
 		ctx:        ctx,
-		uploadId:   uploadId,
+		uploadID:   uploadID,
 	}
 }
 
@@ -81,7 +81,7 @@ func (a *PinningAPIService) CompleteUploadExecute(r ApiCompleteUploadRequest) (*
 	}
 
 	localVarPath := localBasePath + "/uploads/{upload_id}/complete"
-	localVarPath = strings.Replace(localVarPath, "{"+"upload_id"+"}", url.PathEscape(parameterValueToString(r.uploadId, "uploadId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"upload_id"+"}", url.PathEscape(parameterValueToString(r.uploadID, "uploadID")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -505,7 +505,7 @@ func (a *PinningAPIService) CreateUploadExecute(r ApiCreateUploadRequest) (*Uplo
 type ApiGetPublicationRequest struct {
 	ctx           context.Context
 	ApiService    *PinningAPIService
-	publicationId string
+	publicationID string
 }
 
 func (r ApiGetPublicationRequest) Execute() (*Publication, *http.Response, error) {
@@ -520,14 +520,14 @@ A publication this key made. Ask until its `state` is `live`, when `ipfs_url` an
 Scope: `pins`.
 
 	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param publicationId
+	@param publicationID
 	@return ApiGetPublicationRequest
 */
-func (a *PinningAPIService) GetPublication(ctx context.Context, publicationId string) ApiGetPublicationRequest {
+func (a *PinningAPIService) GetPublication(ctx context.Context, publicationID string) ApiGetPublicationRequest {
 	return ApiGetPublicationRequest{
 		ApiService:    a,
 		ctx:           ctx,
-		publicationId: publicationId,
+		publicationID: publicationID,
 	}
 }
 
@@ -548,7 +548,7 @@ func (a *PinningAPIService) GetPublicationExecute(r ApiGetPublicationRequest) (*
 	}
 
 	localVarPath := localBasePath + "/publications/{publication_id}"
-	localVarPath = strings.Replace(localVarPath, "{"+"publication_id"+"}", url.PathEscape(parameterValueToString(r.publicationId, "publicationId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"publication_id"+"}", url.PathEscape(parameterValueToString(r.publicationID, "publicationID")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}
@@ -675,7 +675,7 @@ func (a *PinningAPIService) GetPublicationExecute(r ApiGetPublicationRequest) (*
 type ApiSignUploadPartsRequest struct {
 	ctx             context.Context
 	ApiService      *PinningAPIService
-	uploadId        string
+	uploadID        string
 	idempotencyKey  *string
 	signUploadParts *SignUploadParts
 }
@@ -691,7 +691,7 @@ func (r ApiSignUploadPartsRequest) SignUploadParts(signUploadParts SignUploadPar
 	return r
 }
 
-func (r ApiSignUploadPartsRequest) Execute() (*UploadPartUrls, *http.Response, error) {
+func (r ApiSignUploadPartsRequest) Execute() (*UploadPartURLs, *http.Response, error) {
 	return r.ApiService.SignUploadPartsExecute(r)
 }
 
@@ -703,26 +703,26 @@ A URL for each part named, each working for 15 minutes. The same request sent ag
 Scope: `pins`.
 
 	@param ctx context.Context - for logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
-	@param uploadId
+	@param uploadID
 	@return ApiSignUploadPartsRequest
 */
-func (a *PinningAPIService) SignUploadParts(ctx context.Context, uploadId string) ApiSignUploadPartsRequest {
+func (a *PinningAPIService) SignUploadParts(ctx context.Context, uploadID string) ApiSignUploadPartsRequest {
 	return ApiSignUploadPartsRequest{
 		ApiService: a,
 		ctx:        ctx,
-		uploadId:   uploadId,
+		uploadID:   uploadID,
 	}
 }
 
 // Execute executes the request
 //
-//	@return UploadPartUrls
-func (a *PinningAPIService) SignUploadPartsExecute(r ApiSignUploadPartsRequest) (*UploadPartUrls, *http.Response, error) {
+//	@return UploadPartURLs
+func (a *PinningAPIService) SignUploadPartsExecute(r ApiSignUploadPartsRequest) (*UploadPartURLs, *http.Response, error) {
 	var (
 		localVarHTTPMethod  = http.MethodPost
 		localVarPostBody    interface{}
 		formFiles           []formFile
-		localVarReturnValue *UploadPartUrls
+		localVarReturnValue *UploadPartURLs
 	)
 
 	localBasePath, err := a.client.cfg.ServerURLWithContext(r.ctx, "PinningAPIService.SignUploadParts")
@@ -731,7 +731,7 @@ func (a *PinningAPIService) SignUploadPartsExecute(r ApiSignUploadPartsRequest) 
 	}
 
 	localVarPath := localBasePath + "/uploads/{upload_id}/parts"
-	localVarPath = strings.Replace(localVarPath, "{"+"upload_id"+"}", url.PathEscape(parameterValueToString(r.uploadId, "uploadId")), -1)
+	localVarPath = strings.Replace(localVarPath, "{"+"upload_id"+"}", url.PathEscape(parameterValueToString(r.uploadID, "uploadID")), -1)
 
 	localVarHeaderParams := make(map[string]string)
 	localVarQueryParams := url.Values{}

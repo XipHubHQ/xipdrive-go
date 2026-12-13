@@ -15,37 +15,37 @@ import (
 	"fmt"
 )
 
-// checks if the UploadPartUrls type satisfies the MappedNullable interface at compile time
-var _ MappedNullable = &UploadPartUrls{}
+// checks if the UploadPartURLs type satisfies the MappedNullable interface at compile time
+var _ MappedNullable = &UploadPartURLs{}
 
-// UploadPartUrls struct for UploadPartUrls
-type UploadPartUrls struct {
+// UploadPartURLs struct for UploadPartURLs
+type UploadPartURLs struct {
 	Parts                []UploadPartsInner `json:"parts"`
 	AdditionalProperties map[string]interface{}
 }
 
-type _UploadPartUrls UploadPartUrls
+type _UploadPartURLs UploadPartURLs
 
-// NewUploadPartUrls instantiates a new UploadPartUrls object
+// NewUploadPartURLs instantiates a new UploadPartURLs object
 // This constructor will assign default values to properties that have it defined,
 // and makes sure properties required by API are set, but the set of arguments
 // will change when the set of required properties is changed
-func NewUploadPartUrls(parts []UploadPartsInner) *UploadPartUrls {
-	this := UploadPartUrls{}
+func NewUploadPartURLs(parts []UploadPartsInner) *UploadPartURLs {
+	this := UploadPartURLs{}
 	this.Parts = parts
 	return &this
 }
 
-// NewUploadPartUrlsWithDefaults instantiates a new UploadPartUrls object
+// NewUploadPartURLsWithDefaults instantiates a new UploadPartURLs object
 // This constructor will only assign default values to properties that have it defined,
 // but it doesn't guarantee that properties required by API are set
-func NewUploadPartUrlsWithDefaults() *UploadPartUrls {
-	this := UploadPartUrls{}
+func NewUploadPartURLsWithDefaults() *UploadPartURLs {
+	this := UploadPartURLs{}
 	return &this
 }
 
 // GetParts returns the Parts field value
-func (o *UploadPartUrls) GetParts() []UploadPartsInner {
+func (o *UploadPartURLs) GetParts() []UploadPartsInner {
 	if o == nil {
 		var ret []UploadPartsInner
 		return ret
@@ -56,7 +56,7 @@ func (o *UploadPartUrls) GetParts() []UploadPartsInner {
 
 // GetPartsOk returns a tuple with the Parts field value
 // and a boolean to check if the value has been set.
-func (o *UploadPartUrls) GetPartsOk() ([]UploadPartsInner, bool) {
+func (o *UploadPartURLs) GetPartsOk() ([]UploadPartsInner, bool) {
 	if o == nil {
 		return nil, false
 	}
@@ -64,11 +64,11 @@ func (o *UploadPartUrls) GetPartsOk() ([]UploadPartsInner, bool) {
 }
 
 // SetParts sets field value
-func (o *UploadPartUrls) SetParts(v []UploadPartsInner) {
+func (o *UploadPartURLs) SetParts(v []UploadPartsInner) {
 	o.Parts = v
 }
 
-func (o UploadPartUrls) MarshalJSON() ([]byte, error) {
+func (o UploadPartURLs) MarshalJSON() ([]byte, error) {
 	toSerialize, err := o.ToMap()
 	if err != nil {
 		return []byte{}, err
@@ -76,7 +76,7 @@ func (o UploadPartUrls) MarshalJSON() ([]byte, error) {
 	return json.Marshal(toSerialize)
 }
 
-func (o UploadPartUrls) ToMap() (map[string]interface{}, error) {
+func (o UploadPartURLs) ToMap() (map[string]interface{}, error) {
 	toSerialize := map[string]interface{}{}
 	toSerialize["parts"] = o.Parts
 
@@ -87,7 +87,7 @@ func (o UploadPartUrls) ToMap() (map[string]interface{}, error) {
 	return toSerialize, nil
 }
 
-func (o *UploadPartUrls) UnmarshalJSON(data []byte) (err error) {
+func (o *UploadPartURLs) UnmarshalJSON(data []byte) (err error) {
 	// This validates that all required properties are included in the JSON object
 	// by unmarshalling the object into a generic map with string keys and checking
 	// that every required field exists as a key in the generic map.
@@ -109,15 +109,15 @@ func (o *UploadPartUrls) UnmarshalJSON(data []byte) (err error) {
 		}
 	}
 
-	varUploadPartUrls := _UploadPartUrls{}
+	varUploadPartURLs := _UploadPartURLs{}
 
-	err = json.Unmarshal(data, &varUploadPartUrls)
+	err = json.Unmarshal(data, &varUploadPartURLs)
 
 	if err != nil {
 		return err
 	}
 
-	*o = UploadPartUrls(varUploadPartUrls)
+	*o = UploadPartURLs(varUploadPartURLs)
 
 	additionalProperties := make(map[string]interface{})
 
@@ -129,38 +129,38 @@ func (o *UploadPartUrls) UnmarshalJSON(data []byte) (err error) {
 	return err
 }
 
-type NullableUploadPartUrls struct {
-	value *UploadPartUrls
+type NullableUploadPartURLs struct {
+	value *UploadPartURLs
 	isSet bool
 }
 
-func (v NullableUploadPartUrls) Get() *UploadPartUrls {
+func (v NullableUploadPartURLs) Get() *UploadPartURLs {
 	return v.value
 }
 
-func (v *NullableUploadPartUrls) Set(val *UploadPartUrls) {
+func (v *NullableUploadPartURLs) Set(val *UploadPartURLs) {
 	v.value = val
 	v.isSet = true
 }
 
-func (v NullableUploadPartUrls) IsSet() bool {
+func (v NullableUploadPartURLs) IsSet() bool {
 	return v.isSet
 }
 
-func (v *NullableUploadPartUrls) Unset() {
+func (v *NullableUploadPartURLs) Unset() {
 	v.value = nil
 	v.isSet = false
 }
 
-func NewNullableUploadPartUrls(val *UploadPartUrls) *NullableUploadPartUrls {
-	return &NullableUploadPartUrls{value: val, isSet: true}
+func NewNullableUploadPartURLs(val *UploadPartURLs) *NullableUploadPartURLs {
+	return &NullableUploadPartURLs{value: val, isSet: true}
 }
 
-func (v NullableUploadPartUrls) MarshalJSON() ([]byte, error) {
+func (v NullableUploadPartURLs) MarshalJSON() ([]byte, error) {
 	return json.Marshal(v.value)
 }
 
-func (v *NullableUploadPartUrls) UnmarshalJSON(src []byte) error {
+func (v *NullableUploadPartURLs) UnmarshalJSON(src []byte) error {
 	v.isSet = true
 	return json.Unmarshal(src, &v.value)
 }
