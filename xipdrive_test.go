@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -259,6 +260,40 @@ func TestARefusalIsTheAPIsOwnError(t *testing.T) {
 	}
 	if apiErr.Error.Code != "unauthorized" || apiErr.Error.RequestID != exampleID {
 		t.Errorf("the refusal reads %+v", apiErr.Error)
+	}
+	if string(refused.Body()) != refusal {
+		t.Errorf("the refusal's body is %q", refused.Body())
+	}
+}
+
+func TestAnErrorThatIsNoRefusalKeepsItsStatusLineAndNothingOfTheAnswer(t *testing.T) {
+	for name, answer := range map[string]struct {
+		status     int
+		kind, body string
+	}{
+		"a page":               {http.StatusBadGateway, "text/html", "<html>signature=example</html>"},
+		"no JSON":              {http.StatusUnauthorized, "application/json", "<html>signature=example</html>"},
+		"no error member":      {http.StatusUnauthorized, "application/json", `{"signature":"example"}`},
+		"an undocumented one":  {http.StatusTeapot, "application/json", `{"signature":"example"}`},
+		"a redirect not asked": {http.StatusNotModified, "text/plain", "signature=example"},
+	} {
+		transport := &standin.Transport{
+			Answer: standin.Same(answer.status, answer.body),
+			Header: http.Header{"Content-Type": {answer.kind}},
+		}
+
+		_, _, err := read(t, clientOf(t, key, transport))
+
+		var refused *xipdrive.GenericOpenAPIError
+		if !errors.As(err, &refused) {
+			t.Fatalf("%s: the error is %T, %v", name, err, err)
+		}
+		if !strings.HasPrefix(err.Error(), strconv.Itoa(answer.status)) || strings.Contains(err.Error(), "signature") {
+			t.Errorf("%s: the error says %q", name, err)
+		}
+		if len(refused.Body()) > 0 || refused.Model() != nil {
+			t.Errorf("%s: the error keeps a body of %d bytes and a model %v", name, len(refused.Body()), refused.Model())
+		}
 	}
 }
 

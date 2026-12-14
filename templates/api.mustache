@@ -390,8 +390,9 @@ func (a *{{{classname}}}Service) {{nickname}}Execute(r {{#structPrefix}}{{&class
 
 {{/withCustomMiddlewareFunction}}
 	if localVarHTTPResponse.StatusCode >= 300{{#responses}}{{#is3xx}} && localVarHTTPResponse.StatusCode != {{{code}}}{{/is3xx}}{{/responses}} {
+		// The status line, and the API's own refusal where the answer reads as one, with its body:
+		// nothing of any other answer is kept.
 		newErr := &GenericOpenAPIError{
-			body:  localVarBody,
 			error: localVarHTTPResponse.Status,
 		}
 		{{#responses}}
@@ -415,13 +416,11 @@ func (a *{{{classname}}}Service) {{nickname}}Execute(r {{#structPrefix}}{{&class
 		{{/wildcard}}
 		{{/range}}
 			var v {{{dataType}}}
-			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
-			if err != nil {
-				newErr.error = err.Error()
-				return {{#returnType}}localVarReturnValue, {{/returnType}}localVarHTTPResponse, newErr
+			if a.client.decodeAnswer(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type")) == nil {
+				newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
+				newErr.model = v
+				newErr.body = localVarBody
 			}
-					newErr.error = formatErrorMessage(localVarHTTPResponse.Status, &v)
-					newErr.model = v
 			{{^-last}}
 			return {{#returnType}}localVarReturnValue, {{/returnType}}localVarHTTPResponse, newErr
 			{{/-last}}

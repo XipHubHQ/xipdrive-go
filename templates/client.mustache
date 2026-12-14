@@ -524,9 +524,9 @@ func (c *APIClient) decode(v interface{}, b []byte, contentType string) (err err
 	return errUnreadable
 }
 
-// decodeAnswer reads a successful answer into v. The audit trail's lines, the one answer that is
-// text, are application/x-ndjson, or nothing where the range holds none; every other answer is a
-// JSON value of the API's. Anything else, a page of HTML or an empty or null body among them, is
+// decodeAnswer reads an answer into v, a success's or a refusal's. The audit trail's lines, the one
+// answer that is text, are application/x-ndjson, or nothing where the range holds none; every other
+// answer is a JSON value of the API's. Anything else, a page of HTML or an empty or null body among them, is
 // errUnreadable.
 func (c *APIClient) decodeAnswer(v interface{}, b []byte, contentType string) error {
 	if _, lines := v.(*string); lines {
